@@ -82,33 +82,33 @@ function say(x,r){try{speechSynthesis.cancel();const u=new SpeechSynthesisUttera
 const fm=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
 const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const rankOf=p=>p>=36?['COMANDANTE SEGA',5,'¡Eres leyenda del cuartel! Dominas el acento como nadie.']:p>=30?['AGENTE ÉLITE',4,'¡Misión casi perfecta! Tu precisión es de élite.']:p>=20?['AGENTE ESPECIAL',3,'¡Buen trabajo, agente! Un último esfuerzo y llegas a la élite.']:p>=10?['AGENTE AUXILIAR',2,'Vas por buen camino. Repasa las reglas y vuelve más fuerte.']:['AGENTE EN FORMACIÓN',1,'Todo gran agente comienza aquí. ¡Repasa y sigue entrenando!'];
-function ST(){const o={ls:[],ok:0,er:0,t:0,n:0};[1,2].forEach(n=>{const l=S.L[n];if(!l||!l.end)return;const pts=l.a.reduce((s,x,i)=>{const w=B[n][l.k[i]];return s+(x[0]==w.t)+(x[1]==w.c)},0),an=l.a.length,tm=(l.end-l.t0)/1000;o.ls.push({n,pts,an,un:15-an,er:an*2-pts,tm,avg:an?tm/an:0});o.ok+=pts;o.er+=an*2-pts;o.t+=tm;o.n++});
-o.full=o.n==2;o.pr=o.n?(o.full?Math.round(o.ok/60*40):Math.round(o.ok/30*40)):0;o.acc=o.n?Math.round(o.ok/(30*o.n)*100):0;o.rk=rankOf(o.pr);return o}
+function ST(){const o={ls:[],ok:0,er:0,t:0,n:0};[1,2].forEach(n=>{const l=S.L[n];if(!l||!l.end)return;const pts=l.a.reduce((s,x,i)=>{const w=B[n][l.k[i]];return s+(x[0]==w.t)+(x[1]==w.c)},0),an=l.a.length,tm=(l.end-l.t0)/1000;o.ls.push({n,pts,an,un:20-an,er:an*2-pts,tm,avg:an?tm/an:0});o.ok+=pts;o.er+=an*2-pts;o.t+=tm;o.n++});
+o.full=o.n==2;o.pr=o.n?Math.round(40*Math.pow(o.ok/(40*o.n),3)):0;o.acc=o.n?Math.round(o.ok/(40*o.n)*100):0;o.rk=rankOf(o.pr);return o}
 /* ---------- PANTALLAS ---------- */
 function home(){clearInterval(tk);app.innerHTML=`<div class=card data-tab="EXPEDIENTE ULTRASECRETO"><div style="text-align:center"><span class=stamp>TOP SECRET</span></div><h1 class=title>OPERACIÓN SEGA</h1><div class=sub>Agentes contra el acento</div><div class=row><div class=burst>AGENTE, TU MISIÓN ES DOMINAR EL ACENTO.<br>¿ESTÁS PREPARADO?</div></div></div>
 <div class=card data-tab="REGISTRO DE AGENTE"><label>NOMBRE COMPLETO</label><input id=n autocomplete=off maxlength=80><label>GRUPO</label><input id=g maxlength=30><label>CARRERA</label><input id=c maxlength=80><div id=er style="color:var(--r)"></div><button class=go id=st>INICIAR MISIÓN</button></div>`;
 $('#st').onclick=()=>{const n=$('#n').value.trim(),g=$('#g').value.trim(),c=$('#c').value.trim();if(n.length<5||!/\s/.test(n)||!g||!c){$('#er').textContent='⚠ Completa nombre completo, grupo y carrera para comenzar.';return}S.s={n,g,c,d:new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})};save();music();menu()}}
 function menu(){clearInterval(tk);speechSynthesis&&speechSynthesis.cancel();const s=S.s,st=ST();
-const b=n=>{const l=S.L[n];return l&&l.end?`<button disabled>✔ ${NM[n][0]}<small>COMPLETADO · ${st.ls.find(x=>x.n==n).pts}/30 pts</small></button>`:`<button class=gad data-n=${n}>${NM[n][0]}<small>${NM[n][1]} · 15 palabras · 5:00 min${l?' · EN CURSO':''}</small></button>`};
+const b=n=>{const l=S.L[n];return l&&l.end?`<button disabled>✔ ${NM[n][0]}<small>COMPLETADO</small></button>`:`<button class=gad data-n=${n}>${NM[n][0]}<small>${NM[n][1]} · 20 palabras · 5:00 min${l?' · EN CURSO':''}</small></button>`};
 app.innerHTML=`<div class=hud><h2 class=t>AGENTE ${esc(s.n.toUpperCase())}</h2><button id=mu>${mOn?'🎵 ON':'🔇 OFF'}</button></div><small>${esc(s.g)} · ${esc(s.c)}</small>
-<div class="card menu" data-tab="CUARTEL GENERAL"><button class=gad id=rp>REPASO<small>Aprende las reglas de la sílaba tónica</small></button>${b(1)}${b(2)}${st.n?'<button class=gad id=rs>VER MIS RESULTADOS<small>'+(st.full?'Resultado final y certificado':'Parcial (provisional)')+'</small></button>':''}</div><div class=row><button id=nw style="font-size:15px;min-height:36px;opacity:.7">NUEVO AGENTE</button></div>`;
+<div class="card menu" data-tab="CUARTEL GENERAL"><button class=gad id=rp>REPASO<small>Aprende las reglas de la sílaba tónica</small></button>${b(1)}${b(2)}${st.full?'<button class=gad id=rs>VER MIS RESULTADOS<small>Resultado final y certificado</small></button>':st.n?'<small>🔒 Completa ambos niveles para desbloquear tus resultados y el certificado.</small>':''}</div><div class=row><button id=nw style="font-size:15px;min-height:36px;opacity:.7">NUEVO AGENTE</button></div>`;
 $('#mu').onclick=tgM;$('#rp').onclick=repaso;app.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>start(+x.dataset.n));const r=$('#rs');if(r)r.onclick=results;
 $('#nw').onclick=()=>{if(confirm('Se borrarán los datos y resultados actuales. ¿Registrar un nuevo agente?')){S={s:null,L:{}};save();home()}}}
 function repaso(){const ex=[['rápidamente',B[1].find(w=>w.w=='rápidamente'),'SOBRESDRÚJULAS','Antes de la antepenúltima sílaba.'],['teléfono',B[1].find(w=>w.w=='teléfono'),'ESDRÚJULAS','En la antepenúltima sílaba.'],['árbol',B[1].find(w=>w.w=='árbol'),'GRAVES','En la penúltima sílaba.'],['canción',B[1].find(w=>w.w=='canción'),'AGUDAS','En la última sílaba.']];
 app.innerHTML=`<h2 class=t>REPASO: SÍLABA TÓNICA</h2><div class=two>${ex.map(e=>`<div class=card data-tab="${e[2]}"><div class=word style="font-size:38px">${e[1].y.map((s,i)=>i==e[1].t?`<span class=t1>${s.toUpperCase()}</span>`:s.toUpperCase()).join('-')}</div><p style="text-align:center">La sílaba tónica está <b>${e[3].toLowerCase()}</b></p><div class=row><button class=gad data-w="${e[1].w}" style="font-size:16px;min-height:38px">ESCUCHAR</button></div></div>`).join('')}</div>
 <div class=card data-tab="NOTA DE INTELIGENCIA"><p><b>Primero separa bien las sílabas.</b> Un <b style="color:var(--y)">diptongo</b> son dos vocales en la misma sílaba (ciu-dad, cuer-po). Un <b style="color:var(--y)">hiato</b> separa vocales en sílabas distintas (pa-ís, te-a-tro). Después busca la sílaba que suena más fuerte y cuenta desde el final.</p><p>Ojo: tener diptongo o hiato no significa llevar tilde. Lo importante es dónde cae la fuerza al pronunciar.</p></div><button class=go id=bk>REGRESAR AL MENÚ</button>`;
 app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>say(b.dataset.w));$('#bk').onclick=menu}
-function start(n){const l=S.L[n];if(l&&l.end)return menu();if(!l){S.L[n]={k:sh(B[n].map((_,i)=>i)).slice(0,15),a:[],t0:Date.now(),end:0};save()}warned=0;play(n)}
+function start(n){const l=S.L[n];if(l&&l.end)return menu();if(!l){S.L[n]={k:sh(B[n].map((_,i)=>i)).slice(0,20),a:[],t0:Date.now(),end:0};save()}warned=0;play(n)}
 function tick(n){const l=S.L[n],r=300000-(Date.now()-l.t0),t=$('#tm');if(r<=0){finish(n);return}if(t){t.textContent=fm(Math.ceil(r/1000));t.classList.toggle('low',r<=30000)}if(r<=30000&&!warned){warned=1;sfx('warn')}}
-function play(n){const l=S.L[n];clearInterval(tk);if(l.end)return results();if(Date.now()-l.t0>=300000||l.a.length>=15)return finish(n);
+function play(n){const l=S.L[n];clearInterval(tk);if(l.end)return ST().full?results():menu();if(Date.now()-l.t0>=300000||l.a.length>=20)return finish(n);
 const i=l.a.length,w=B[n][l.k[i]];sel={t:null,c:null};lock=0;sm=0;
-app.innerHTML=`<div class=hud><h2 class=t>${NM[n][1]}</h2><div class=timer id=tm>05:00</div><button id=mu>${mOn?'🎵 ON':'🔇 OFF'}</button></div><div class=bar><i style="width:${i/15*100}%"></i></div><small>PALABRA ${i+1} DE 15</small>
-<div class=card data-tab="EXPEDIENTE ${i+1}/15"><div class=word>${w.w.toUpperCase()}</div><div class=row><button class=gad id=aw>ESCUCHAR PALABRA</button><button class=gad id=as>ESCUCHAR SÍLABA</button></div>
+app.innerHTML=`<div class=hud><h2 class=t>${NM[n][1]}</h2><div class=timer id=tm>05:00</div><button id=mu>${mOn?'🎵 ON':'🔇 OFF'}</button></div><div class=bar><i style="width:${i/20*100}%"></i></div><small>PALABRA ${i+1} DE 20</small>
+<div class=card data-tab="EXPEDIENTE ${i+1}/20"><div class=word>${w.w.toUpperCase()}</div><div class=row><button class=gad id=aw>ESCUCHAR PALABRA</button></div>
 <h3>1. ¿Cuál es la sílaba tónica?</h3><div class=row id=sy>${w.y.map((s,j)=>`<button class=sy data-i=${j}>${s.toUpperCase()}</button>`).join('')}</div>
 <h3>2. ¿Qué tipo de palabra es?</h3><div class=row id=cl>${CL.map((c,j)=>`<button class=cl data-i=${j}>${c}</button>`).join('')}</div><button class=go id=ok disabled>CONFIRMAR</button><div id=fb></div></div>`;
-$('#mu').onclick=tgM;$('#aw').onclick=()=>say(w.w);$('#as').onclick=()=>{sm=!sm;$('#as').classList.toggle('sel',sm);$('#as').textContent=sm?'TOCA UNA SÍLABA':'ESCUCHAR SÍLABA'};
+$('#mu').onclick=tgM;$('#aw').onclick=()=>say(w.w);
 const chk=()=>{$('#ok').disabled=sel.t==null||sel.c==null};
-$('#sy').onclick=e=>{const b=e.target.closest('button');if(!b||lock)return;const j=+b.dataset.i;if(sm){say(w.y[j],.7);return}sel.t=j;$('#sy').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x==b));chk()};
+$('#sy').onclick=e=>{const b=e.target.closest('button');if(!b||lock)return;const j=+b.dataset.i;sel.t=j;$('#sy').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x==b));chk()};
 $('#cl').onclick=e=>{const b=e.target.closest('button');if(!b||lock)return;sel.c=+b.dataset.i;$('#cl').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x==b));chk()};
 $('#ok').onclick=()=>{if(lock||sel.t==null||sel.c==null)return;lock=1;$('#ok').disabled=true;const a=sel.t==w.t,b=sel.c==w.c;l.a.push([sel.t,sel.c]);save();sfx(a&&b?'ok':'bad');
 $('#sy').querySelectorAll('button').forEach((x,j)=>{x.classList.remove('sel');if(j==w.t)x.classList.add('ok');else if(j==sel.t)x.classList.add('bad')});
@@ -116,27 +116,27 @@ $('#cl').querySelectorAll('button').forEach((x,j)=>{x.classList.remove('sel');if
 $('#fb').innerHTML=`<b style="color:${a&&b?'#2ecc40':'var(--r)'}">${a&&b?'¡ACIERTO TOTAL!':a||b?'ACIERTO PARCIAL':'¡ALERTA! RESPUESTA INCORRECTA'}</b> · ${w.y.map((s,j)=>j==w.t?`<span class=t1>${s.toUpperCase()}</span>`:s.toUpperCase()).join('-')}<br>La sílaba tónica es «${w.y[w.t].toUpperCase()}», la ${POS[w.c]}: palabra <b>${CL[w.c].toLowerCase()}</b>.`;
 setTimeout(()=>{if(!S.L[n].end)play(n)},2800)};
 tick(n);tk=setInterval(()=>tick(n),250)}
-function finish(n){const l=S.L[n];clearInterval(tk);if(l.end)return;l.end=Math.min(Date.now(),l.t0+300000);save();sfx('win');results()}
+function finish(n){const l=S.L[n];clearInterval(tk);if(l.end)return;l.end=Math.min(Date.now(),l.t0+300000);save();sfx('win');ST().full?results():menu()}
 function results(){clearInterval(tk);const st=ST(),s=S.s;
 app.innerHTML=`<h2 class=t>${st.full?'RESULTADOS FINALES':'RESULTADO PARCIAL (PROVISIONAL)'}</h2><div class="card" data-tab="INFORME DE MISIÓN"><div class=hud style="flex-wrap:wrap;justify-content:center"><div><div class=gauge id=g><span id=gv>0</span></div><div style="text-align:center">PARTICIPACIONES / 40</div></div><div><div class=badge><div style="transform:rotate(-45deg)">${'★'.repeat(st.rk[1]>3?3:st.rk[1]>1?2:1)}</div></div><div class=rn>${st.rk[0]}</div></div></div>
 <p style="text-align:center;color:var(--y)">${st.rk[2]}${st.full?'':'<br><small>Falta un nivel para el resultado definitivo; estas participaciones se calcularon sobre 30 puntos.</small>'}</p>
-<table class=tb><tr><th></th><th>Puntos</th><th>Aciertos</th><th>Errores</th><th>Tiempo</th><th>Contestadas</th><th>Sin contestar</th><th>Seg/palabra</th></tr>${st.ls.map(x=>`<tr><td>Nivel ${x.n}</td><td>${x.pts}/30</td><td>${x.pts}</td><td>${x.er}</td><td>${fm(x.tm)}</td><td>${x.an}/15</td><td>${x.un}</td><td>${x.avg.toFixed(1)}</td></tr>`).join('')}<tr><th>Total</th><th>${st.ok}/${30*st.n}</th><th>${st.ok}</th><th>${st.er}</th><th>${fm(st.t)}</th><th colspan=3>Precisión ${st.acc}%</th></tr></table>
+<table class=tb><tr><th></th><th>Puntos</th><th>Aciertos</th><th>Errores</th><th>Tiempo</th><th>Contestadas</th><th>Sin contestar</th><th>Seg/palabra</th></tr>${st.ls.map(x=>`<tr><td>Nivel ${x.n}</td><td>${x.pts}/40</td><td>${x.pts}</td><td>${x.er}</td><td>${fm(x.tm)}</td><td>${x.an}/20</td><td>${x.un}</td><td>${x.avg.toFixed(1)}</td></tr>`).join('')}<tr><th>Total</th><th>${st.ok}/${40*st.n}</th><th>${st.ok}</th><th>${st.er}</th><th>${fm(st.t)}</th><th colspan=3>Precisión ${st.acc}%</th></tr></table>
 <small>La rapidez es solo un indicador; las participaciones dependen únicamente de la precisión.</small>${st.full?'<button class=go id=pdf>DESCARGAR MI CERTIFICADO</button>':''}<button id=bk class=go style="background:linear-gradient(#444,#222);color:#fff;font-size:22px">VOLVER AL MENÚ</button></div>`;
 $('#bk').onclick=menu;const p=$('#pdf');if(p)p.onclick=cert;
 let v=0;const gi=setInterval(()=>{v++;$('#gv')&&($('#gv').textContent=v,$('#g').style.setProperty('--p',v/40*100));if(v>=st.pr)clearInterval(gi)},40)}
 function cert(){const J=window.jspdf;if(!J){alert('No se pudo cargar el generador de PDF. Revisa tu conexión e inténtalo de nuevo.');return}
 const st=ST(),s=S.s,d=new J.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),C=148.5;
-d.setFillColor(17,17,17);d.rect(0,0,297,210,'F');d.setDrawColor(255,122,0);d.setLineWidth(3);d.rect(6,6,285,198);d.setDrawColor(255,209,0);d.setLineWidth(.7);d.rect(11,11,275,188);
+d.setFillColor(255,255,255);d.rect(0,0,297,210,'F');d.setDrawColor(255,122,0);d.setLineWidth(3);d.rect(6,6,285,198);d.setDrawColor(255,209,0);d.setLineWidth(.7);d.rect(11,11,275,188);
 d.setFillColor(255,122,0);d.rect(11,11,275,28,'F');d.setFillColor(232,20,44);d.rect(11,39,275,3,'F');
 d.setFont('helvetica','bold');d.setTextColor(17,17,17);d.setFontSize(30);d.text('OPERACIÓN SEGA',C,27,{align:'center'});d.setFontSize(12);d.text('AGENTES CONTRA EL ACENTO · EXPEDIENTE CLASIFICADO',C,35,{align:'center'});
-d.setTextColor(255,209,0);d.setFontSize(20);d.text('CERTIFICADO DE AGENTE',C,55,{align:'center'});d.setTextColor(255,255,255);d.setFontSize(26);d.text(s.n.toUpperCase(),C,70,{align:'center'});
-d.setFontSize(12);d.setFont('helvetica','normal');d.setTextColor(255,122,0);d.text('Grupo: '+s.g+'   |   Carrera: '+s.c+'   |   Fecha: '+s.d,C,79,{align:'center'});
-d.setTextColor(255,255,255);d.setFontSize(11);d.text(d.splitTextToSize('POR HABER COMPLETADO SATISFACTORIAMENTE LAS OPERACIONES DE IDENTIFICACIÓN DE LA SÍLABA TÓNICA Y CLASIFICACIÓN DE PALABRAS SEGÚN EL SEGA',190),C,90,{align:'center'});
+d.setTextColor(232,20,44);d.setFontSize(20);d.text('CERTIFICADO DE AGENTE',C,55,{align:'center'});d.setTextColor(17,17,17);d.setFontSize(26);d.text(s.n.toUpperCase(),C,70,{align:'center'});
+d.setFontSize(12);d.setFont('helvetica','normal');d.setTextColor(200,90,0);d.text('Grupo: '+s.g+'   |   Carrera: '+s.c+'   |   Fecha: '+s.d,C,79,{align:'center'});
+d.setTextColor(17,17,17);d.setFontSize(11);d.text(d.splitTextToSize('POR HABER COMPLETADO SATISFACTORIAMENTE LAS OPERACIONES DE IDENTIFICACIÓN DE LA SÍLABA TÓNICA Y CLASIFICACIÓN DE PALABRAS SEGÚN EL SEGA',190),C,90,{align:'center'});
 d.setFillColor(232,20,44);d.circle(52,140,26,'F');d.setDrawColor(255,209,0);d.setLineWidth(1.5);d.circle(52,140,23);d.setTextColor(255,209,0);d.setFont('helvetica','bold');d.setFontSize(40);d.text('★'.repeat(1)=== '★'?String(st.rk[1])+'/5':'',52,146,{align:'center'});
-d.setFontSize(9);d.text(st.rk[0],52,176,{align:'center'});
-d.setFontSize(13);d.setTextColor(255,209,0);d.text('RANGO: '+st.rk[0],C+20,112,{align:'center'});d.setFontSize(32);d.text(st.pr+' / 40 PARTICIPACIONES',C+20,127,{align:'center'});
-d.setFont('helvetica','normal');d.setFontSize(12);d.setTextColor(255,255,255);
-const ln=['Aciertos totales: '+st.ok+' de 60   |   Errores totales: '+st.er+'   |   Precisión: '+st.acc+'%',...st.ls.map(x=>'Nivel '+x.n+': '+x.pts+'/30 puntos  ·  Tiempo utilizado: '+fm(x.tm))];
+d.setFontSize(9);d.setTextColor(17,17,17);d.text(st.rk[0],52,176,{align:'center'});
+d.setFontSize(13);d.setTextColor(232,20,44);d.text('RANGO: '+st.rk[0],C+20,112,{align:'center'});d.setFontSize(32);d.text(st.pr+' / 40 PARTICIPACIONES',C+20,127,{align:'center'});
+d.setFont('helvetica','normal');d.setFontSize(12);d.setTextColor(17,17,17);
+const ln=['Aciertos totales: '+st.ok+' de 80   |   Errores totales: '+st.er+'   |   Precisión: '+st.acc+'%',...st.ls.map(x=>'Nivel '+x.n+': '+x.pts+'/40 puntos  ·  Tiempo utilizado: '+fm(x.tm))];
 ln.forEach((t,i)=>d.text(t,C+20,142+i*9,{align:'center'}));
 d.setFontSize(9);d.setTextColor(150,150,150);d.text('Documento generado automáticamente por OPERACIÓN SEGA',C,194,{align:'center'});
 d.save('Certificado_SEGA_'+s.n.replace(/\s+/g,'_')+'.pdf')}
